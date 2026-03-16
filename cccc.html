@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ÔN KT GHK2 - 2026 (Interactive Dark Mode)</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" 
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '\\(', right: '\\)', display: false}
+            ],
+            throwOnError: false
+        });"></script>
+
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --bg-container: #1e293b;
+            --bg-part: #0f172a;
+            --bg-question: #334155;
+            --bg-input: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --border-color: #475569;
+            --correct-bg: rgba(34, 197, 94, 0.15);
+            --correct-text: #4ade80;
+            --correct-border: #22c55e;
+            --incorrect-bg: rgba(239, 68, 68, 0.15);
+            --incorrect-text: #f87171;
+            --incorrect-border: #ef4444;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.25s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.6;
+            scrollbar-width: thin;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--bg-container);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #e2e8f0;
+            border-left: 6px solid var(--accent);
+            padding-left: 20px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .header-desc {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        .part {
+            margin: 40px 0 30px;
+            background: var(--bg-part);
+            border-radius: var(--radius-lg);
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .part h2 {
+            font-size: 22px;
+            color: #f1f5f9;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .part h2 span {
+            background: var(--accent);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .question {
+            background: var(--bg-container);
+            border-radius: var(--radius-md);
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .question:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .q-num {
+            font-weight: 700;
+            font-size: 16px;
+            display: inline-block;
+            margin-right: 12px;
+            background: #0284c7;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .q-text {
+            display: inline;
+            font-size: 16px;
+            color: var(--text-main);
+        }
+
+        .options {
+            margin-top: 15px;
+            margin-left: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .option-item:hover:not(.locked) {
+            background: var(--bg-question);
+        }
+
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Interactive Result Styles */
+        .option-item.correct-ans {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+        
+        .option-item.incorrect-ans {
+            background-color: var(--incorrect-bg);
+            border-color: var(--incorrect-border);
+            color: var(--incorrect-text);
+        }
+
+        .subpart {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .subpart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-question);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .subpart-content {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .subpart-item span:first-child {
+            font-weight: bold;
+            color: var(--accent-hover);
+        }
+
+        .truefalse {
+            display: flex;
+            gap: 20px;
+        }
+
+        .truefalse label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+
+        .truefalse label:hover:not(.locked) {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .truefalse label.correct-ans {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .truefalse label.incorrect-ans {
+            background: var(--incorrect-bg);
+            border-color: var(--incorrect-border);
+            color: var(--incorrect-text);
+        }
+
+        .short-input {
+            margin-top: 18px;
+        }
+
+        .short-input input {
+            padding: 12px 20px;
+            width: 100%;
+            max-width: 350px;
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            font-size: 15px;
+            background: var(--bg-input);
+            color: var(--text-main);
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .short-input input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .short-input input.correct-input {
+            border-color: var(--correct-border);
+            background: var(--correct-bg);
+            color: var(--correct-text);
+        }
+
+        .short-input input.incorrect-input {
+            border-color: var(--incorrect-border);
+            background: var(--incorrect-bg);
+            color: var(--incorrect-text);
+        }
+
+        .feedback-msg {
+            display: none;
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            padding-left: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .subpart-item { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .truefalse { width: 100%; justify-content: flex-start; }
+            .options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📋 ĐỀ KIỂM TRA GHK2 - 2026 (Interactive Dark Mode)</h1>
+    <p class="header-desc">🔹 Chọn đáp án (Phần I, II) hoặc điền và nhấn Enter (Phần III) để xem ngay kết quả. Hệ thống sử dụng công cụ kiểm tra tự động.</p>
+
+    <div class="part">
+        <h2><span>I</span> PHẦN I. Trắc nghiệm nhiều phương án</h2>
+        
+        <div class="question">
+            <div><span class="q-num">Câu 1</span><span class="q-text">Cho hàm số \(f(x)\) liên tục trên \(\mathbb{R}\). Gọi \(S\) là diện tích hình phẳng giới hạn bởi \(y=f(x)\), \(y=0\), \(x=-2\) và \(x=3\) (hình vẽ). Mệnh đề đúng?</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q1" value="A"> A. \(S = -\int_{-2}^{1} f(x)dx - \int_{1}^{3} f(x)dx\)</label>
+                <label class="option-item"><input type="radio" name="q1" value="B"> B. \(S = \int_{-2}^{1} f(x)dx - \int_{1}^{3} f(x)dx\)</label>
+                <label class="option-item"><input type="radio" name="q1" value="C"> C. \(S = \int_{-2}^{1} f(x)dx + \int_{1}^{3} f(x)dx\)</label>
+                <label class="option-item"><input type="radio" name="q1" value="D"> D. \(S = -\int_{-2}^{1} f(x)dx + \int_{1}^{3} f(x)dx\)</label>
+            </div>
+        </div>
+        
+        <div class="question">
+            <div><span class="q-num">Câu 2</span><span class="q-text">Trong không gian Oxyz, mặt phẳng \((P)\) qua \(M(-1;-2;1)\) và vuông góc với \(d:\frac{x-2}{3}=\frac{y}{1}=\frac{z+2}{-2}\). Phương trình mặt phẳng \((P)\)?</span></div>
+            <div class="options" data-correct="A">
+                <label class="option-item"><input type="radio" name="q2" value="A"> A. \(3x+y-2z+7=0\)</label>
+                <label class="option-item"><input type="radio" name="q2" value="B"> B. \(3x+y-3z+7=0\)</label>
+                <label class="option-item"><input type="radio" name="q2" value="C"> C. \(3x+2y-2z+7=0\)</label>
+                <label class="option-item"><input type="radio" name="q2" value="D"> D. \(2x+y-2z+7=0\)</label>
+            </div>
+        </div>
+        
+        <div class="question">
+            <div><span class="q-num">Câu 3</span><span class="q-text">Diện tích hình phẳng phần gạch chéo giới hạn bởi \(y=x^3-3x+2\) và \(y=-2x^2+2x+8\) là</span></div>
+            <div class="options" data-correct="C"> <label class="option-item"><input type="radio" name="q3" value="A"> A. \(\frac{66}{5}\)</label>
+                <label class="option-item"><input type="radio" name="q3" value="B"> B. \(\frac{65}{3}\)</label>
+                <label class="option-item"><input type="radio" name="q3" value="C"> C. \(\frac{63}{4}\)</label>
+                <label class="option-item"><input type="radio" name="q3" value="D"> D. \(\frac{64}{3}\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 4</span><span class="q-text">Nguyên hàm của \(f(x)=2026x^{2025}+e^x\) là</span></div>
+            <div class="options" data-correct="C">
+                <label class="option-item"><input type="radio" name="q4" value="A"> A. \(2026x^{2026}+e^x+C\)</label>
+                <label class="option-item"><input type="radio" name="q4" value="B"> B. \(x^{2026}-e^x+C\)</label>
+                <label class="option-item"><input type="radio" name="q4" value="C"> C. \(x^{2026}+e^x+C\)</label>
+                <label class="option-item"><input type="radio" name="q4" value="D"> D. \(2026x+e^x+C\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 5</span><span class="q-text">Cho \(\int_{-1}^{4} f(x)dx=2\), \(\int_{-1}^{4} g(x)dx=3\). Tính \(\int_{-1}^{4}[f(x)-g(x)]dx\)</span></div>
+            <div class="options" data-correct="D">
+                <label class="option-item"><input type="radio" name="q5" value="A"> A. 5</label>
+                <label class="option-item"><input type="radio" name="q5" value="B"> B. 6</label>
+                <label class="option-item"><input type="radio" name="q5" value="C"> C. 1</label>
+                <label class="option-item"><input type="radio" name="q5" value="D"> D. -1</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 6</span><span class="q-text">Biết \(\int_{0}^{\pi/4} f(x)dx=5\). Tính \(I=\int_{0}^{\pi/4}[f(x)+2\sin x]dx = a+b\sqrt{c}\). Tính \(T=abc\)</span></div>
+            <div class="options" data-correct="C">
+                <label class="option-item"><input type="radio" name="q6" value="A"> A. 41</label>
+                <label class="option-item"><input type="radio" name="q6" value="B"> B. 14</label>
+                <label class="option-item"><input type="radio" name="q6" value="C"> C. -14</label>
+                <label class="option-item"><input type="radio" name="q6" value="D"> D. 44</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 7</span><span class="q-text">Diện tích hình phẳng giới hạn bởi \(y=2^x\), \(y=-x+6\), \(x=0\), \(x=2\) bằng</span></div>
+            <div class="options" data-correct="A">
+                <label class="option-item"><input type="radio" name="q7" value="A"> A. \(10-\frac{3}{\ln2}\)</label>
+                <label class="option-item"><input type="radio" name="q7" value="B"> B. \(10-\frac{4}{\ln2}\)</label>
+                <label class="option-item"><input type="radio" name="q7" value="C"> C. \(10+\frac{4}{\ln2}\)</label>
+                <label class="option-item"><input type="radio" name="q7" value="D"> D. \(10+\frac{3}{\ln2}\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 8</span><span class="q-text">Họ nguyên hàm của \(f(x)=2x+6\) là</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q8" value="A"> A. \(x^2+C\)</label>
+                <label class="option-item"><input type="radio" name="q8" value="B"> B. \(x^2+6x+C\)</label>
+                <label class="option-item"><input type="radio" name="q8" value="C"> C. \(2x^2+6x+C\)</label>
+                <label class="option-item"><input type="radio" name="q8" value="D"> D. \(2x^2+C\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 9</span><span class="q-text">Mặt cầu \((S): (x-0)^2+(y-4)^2+(z-1)^2=25\) có tâm \(I\), bán kính \(R\) là</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q9" value="A"> A. \(I(0;-4;-1), R=5\)</label>
+                <label class="option-item"><input type="radio" name="q9" value="B"> B. \(I(0;4;1), R=5\)</label>
+                <label class="option-item"><input type="radio" name="q9" value="C"> C. \(I(0;4;1), R=25\)</label>
+                <label class="option-item"><input type="radio" name="q9" value="D"> D. \(I(0;-4;-1), R=25\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 10</span><span class="q-text">Mặt cầu tâm \(I(3;4;2)\) tiếp xúc \((P): 2x+2y-z-6=0\) có phương trình là</span></div>
+            <div class="options" data-correct="A">
+                <label class="option-item"><input type="radio" name="q10" value="A"> A. \((x-3)^2+(y-4)^2+(z-2)^2=4\)</label>
+                <label class="option-item"><input type="radio" name="q10" value="B"> B. \((x-3)^2+(y-4)^2+(z-2)^2=16\)</label>
+                <label class="option-item"><input type="radio" name="q10" value="C"> C. \((x-3)^2+(y-4)^2+(z-2)^2=1\)</label>
+                <label class="option-item"><input type="radio" name="q10" value="D"> D. \((x-3)^2+(y-4)^2+(z-2)^2=5\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 11</span><span class="q-text">Điểm thuộc đường thẳng \(d: \frac{x-1}{2}=\frac{y-2}{3}=\frac{z+1}{-1}\) là</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q11" value="A"> A. \(N(2;3;-1)\)</label>
+                <label class="option-item"><input type="radio" name="q11" value="B"> B. \(P(1;2;-1)\)</label>
+                <label class="option-item"><input type="radio" name="q11" value="C"> C. \(M(-1;-2;1)\)</label>
+                <label class="option-item"><input type="radio" name="q11" value="D"> D. \(Q(-2;-3;1)\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 12</span><span class="q-text">Biết \(\int_{0}^{1} f(x)dx=1\), \(\int_{0}^{2} f(x)dx=-4\). Tính \(\int_{1}^{2} f(x)dx\)</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q12" value="A"> A. 5</label>
+                <label class="option-item"><input type="radio" name="q12" value="B"> B. -5</label>
+                <label class="option-item"><input type="radio" name="q12" value="C"> C. -3</label>
+                <label class="option-item"><input type="radio" name="q12" value="D"> D. 3</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 13</span><span class="q-text">Điểm thuộc \(d: \frac{x-2}{1}=\frac{y-1}{-2}=\frac{z+1}{3}\) là</span></div>
+            <div class="options" data-correct="C">
+                <label class="option-item"><input type="radio" name="q13" value="A"> A. \(Q(2;1;1)\)</label>
+                <label class="option-item"><input type="radio" name="q13" value="B"> B. \(N(1;-2;3)\)</label>
+                <label class="option-item"><input type="radio" name="q13" value="C"> C. \(P(2;1;-1)\)</label>
+                <label class="option-item"><input type="radio" name="q13" value="D"> D. \(M(1;2;3)\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 14</span><span class="q-text">Một xe ô tô đang đi chuyển động thẳng đều... đạp phanh, vận tốc \(v(t)=30-5t\) \((0\le t\le 6)\). Quãng đường từ lúc đạp phanh đến dừng hẳn?</span></div>
+            <div class="options" data-correct="C">
+                <label class="option-item"><input type="radio" name="q14" value="A"> A. 60 m</label>
+                <label class="option-item"><input type="radio" name="q14" value="B"> B. 70 m</label>
+                <label class="option-item"><input type="radio" name="q14" value="C"> C. 90 m</label>
+                <label class="option-item"><input type="radio" name="q14" value="D"> D. 80 m</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 15</span><span class="q-text">Cho hàm số \(f(x)=\begin{cases}4-x & \text{khi } 0 < x \le 1\\ 3x^2 & \text{khi } 1 < x \le 2\end{cases}\). Tính \(\int_0^2 f(x)dx\)</span></div>
+            <div class="options" data-correct="C">
+                <label class="option-item"><input type="radio" name="q15" value="A"> A. 7</label>
+                <label class="option-item"><input type="radio" name="q15" value="B"> B. \(\frac{5}{2}\)</label>
+                <label class="option-item"><input type="radio" name="q15" value="C"> C. \(\frac{21}{2}\)</label>
+                <label class="option-item"><input type="radio" name="q15" value="D"> D. \(\frac{7}{2}\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 16</span><span class="q-text">Mặt cầu \((x+3)^2+y^2+(z-2)^2=5\) có tọa độ tâm \(I\), bán kính \(R\)?</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q16" value="A"> A. \(I(3;0;-2); R=\sqrt{5}\)</label>
+                <label class="option-item"><input type="radio" name="q16" value="B"> B. \(I(-3;0;2); R=5\)</label>
+                <label class="option-item"><input type="radio" name="q16" value="C"> C. \(I(3;0;-2); R=-5\)</label>
+                <label class="option-item"><input type="radio" name="q16" value="D"> D. \(I(-3;0;2); R=\sqrt{5}\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 17</span><span class="q-text">Cho hàm số \(f(x)=x^2\). Khẳng định nào sau đây đúng?</span></div>
+            <div class="options" data-correct="A">
+                <label class="option-item"><input type="radio" name="q17" value="A"> A. \(\int x^2dx = \frac{x^3}{3}+C\)</label>
+                <label class="option-item"><input type="radio" name="q17" value="B"> B. \(\int x^2dx = \frac{x^2}{2}+C\)</label>
+                <label class="option-item"><input type="radio" name="q17" value="C"> C. \(\int x^2dx = 2x+C\)</label>
+                <label class="option-item"><input type="radio" name="q17" value="D"> D. \(\int x^2dx = x^3+C\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 18</span><span class="q-text">Biết \(F(x)\) là nguyên hàm của \(f(x)=\frac{3}{\cos^2x}\) và \(F(0)=10\). Tính \(F(\frac{\pi}{4})\)</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q18" value="A"> A. 10</label>
+                <label class="option-item"><input type="radio" name="q18" value="B"> B. 13</label>
+                <label class="option-item"><input type="radio" name="q18" value="C"> C. 1</label>
+                <label class="option-item"><input type="radio" name="q18" value="D"> D. 3</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 19</span><span class="q-text">Mặt phẳng qua \(A(5;-4;2)\) vuông góc với đường thẳng \(AB\) với \(B(1;2;4)\) là</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q19" value="A"> A. \(2x-3y-z+8=0\)</label>
+                <label class="option-item"><input type="radio" name="q19" value="B"> B. \(2x-3y-z-20=0\)</label>
+                <label class="option-item"><input type="radio" name="q19" value="C"> C. \(3x-y+3z-13=0\)</label>
+                <label class="option-item"><input type="radio" name="q19" value="D"> D. \(3x-y+3z-25=0\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 20</span><span class="q-text">Nếu \(\int_1^2 f(x)dx=2\) và \(\int_1^3 f(x)dx=1\) thì \(\int_2^3 f(x)dx\) bằng</span></div>
+            <div class="options" data-correct="C">
+                <label class="option-item"><input type="radio" name="q20" value="A"> A. 3</label>
+                <label class="option-item"><input type="radio" name="q20" value="B"> B. 1</label>
+                <label class="option-item"><input type="radio" name="q20" value="C"> C. -1</label>
+                <label class="option-item"><input type="radio" name="q20" value="D"> D. -3</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 21</span><span class="q-text">Mặt cầu \((S): 3x^2+3y^2+3z^2-6x+12y+2=0\) có bán kính bằng</span></div>
+            <div class="options" data-correct="D">
+                <label class="option-item"><input type="radio" name="q21" value="A"> A. \(\frac{2\sqrt{7}}{3}\)</label>
+                <label class="option-item"><input type="radio" name="q21" value="B"> B. \(\frac{\sqrt{7}}{3}\)</label>
+                <label class="option-item"><input type="radio" name="q21" value="C"> C. \(\frac{\sqrt{21}}{3}\)</label>
+                <label class="option-item"><input type="radio" name="q21" value="D"> D. \(\sqrt{\frac{13}{3}}\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 22</span><span class="q-text">Mặt cầu tâm \(I(0;0;-3)\) tiếp xúc với mặt phẳng \((P): 2x-2y-z+12=0\) có phương trình là</span></div>
+            <div class="options" data-correct="D">
+                <label class="option-item"><input type="radio" name="q22" value="A"> A. \(x^2+y^2+(z+3)^2=5\)</label>
+                <label class="option-item"><input type="radio" name="q22" value="B"> B. \(x^2+y^2+(z-3)^2=25\)</label>
+                <label class="option-item"><input type="radio" name="q22" value="C"> C. \(x^2+y^2+(z-3)^2=5\)</label>
+                <label class="option-item"><input type="radio" name="q22" value="D"> D. \(x^2+y^2+(z+3)^2=25\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 23</span><span class="q-text">Biết \(F(x)\) là một nguyên hàm của \(f(x)=\frac{1}{x+1}\) và \(F(0)=2\). Tính \(F(1)\)</span></div>
+            <div class="options" data-correct="D">
+                <label class="option-item"><input type="radio" name="q23" value="A"> A. \(\ln 2\)</label>
+                <label class="option-item"><input type="radio" name="q23" value="B"> B. 4</label>
+                <label class="option-item"><input type="radio" name="q23" value="C"> C. 3</label>
+                <label class="option-item"><input type="radio" name="q23" value="D"> D. \(2+\ln 2\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 24</span><span class="q-text">Vectơ chỉ phương của đường thẳng \(\Delta: \frac{x-1}{3}=\frac{y+2}{-5}=\frac{z-4}{1}\) là</span></div>
+            <div class="options" data-correct="D">
+                <label class="option-item"><input type="radio" name="q24" value="A"> A. \((-1; 2; -4)\)</label>
+                <label class="option-item"><input type="radio" name="q24" value="B"> B. \((1; -2; 4)\)</label>
+                <label class="option-item"><input type="radio" name="q24" value="C"> C. \((3; -5; 4)\)</label>
+                <label class="option-item"><input type="radio" name="q24" value="D"> D. \((3; -5; 1)\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 25</span><span class="q-text">Gọi S là diện tích hình phẳng giới hạn bởi \(y=3^x\), \(y=0\), \(x=0\), \(x=1\). Mệnh đề đúng?</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q25" value="A"> A. \(S = \pi\int_0^1 3^xdx\)</label>
+                <label class="option-item"><input type="radio" name="q25" value="B"> B. \(S = \int_0^1 3^xdx\)</label>
+                <label class="option-item"><input type="radio" name="q25" value="C"> C. \(S = \int_0^1 3^{3x}dx\)</label>
+                <label class="option-item"><input type="radio" name="q25" value="D"> D. \(S = \pi\int_0^1 3^{3x}dx\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 26</span><span class="q-text">Mặt phẳng qua \(A(2;-1;1)\) vuông góc với đường thẳng \(BC\) với \(B(1;0;4), C(0;-2;-1)\) là</span></div>
+            <div class="options" data-correct="C">
+                <label class="option-item"><input type="radio" name="q26" value="A"> A. \(2x+y+2z-5=0\)</label>
+                <label class="option-item"><input type="radio" name="q26" value="B"> B. \(x-2y+3z-7=0\)</label>
+                <label class="option-item"><input type="radio" name="q26" value="C"> C. \(x+2y+5z-5=0\)</label>
+                <label class="option-item"><input type="radio" name="q26" value="D"> D. \(x+2y+5z+5=0\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 27</span><span class="q-text">Một xe đang chuyển động với vận tốc 10m/s thì đạp phanh, chuyển động chậm dần đều với \(v(t)=10-5t\). Quãng đường dịch chuyển đến khi dừng hẳn?</span></div>
+            <div class="options" data-correct="A">
+                <label class="option-item"><input type="radio" name="q27" value="A"> A. 10 m</label>
+                <label class="option-item"><input type="radio" name="q27" value="B"> B. 12 m</label>
+                <label class="option-item"><input type="radio" name="q27" value="C"> C. 6 m</label>
+                <label class="option-item"><input type="radio" name="q27" value="D"> D. 5 m</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 28</span><span class="q-text">Vật chuyển động 3h, vận tốc có đồ thị parabol đỉnh \(I(2;9)\). Quãng đường di chuyển?</span></div>
+            <div class="options" data-correct="A">
+                <label class="option-item"><input type="radio" name="q28" value="A"> A. 24,75 km</label>
+                <label class="option-item"><input type="radio" name="q28" value="B"> B. 25,25 km</label>
+                <label class="option-item"><input type="radio" name="q28" value="C"> C. 26,75 km</label>
+                <label class="option-item"><input type="radio" name="q28" value="D"> D. 24,25 km</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 29</span><span class="q-text">Mặt cầu tâm \(I(1;2;-1)\) tiếp xúc \((P): 2x-2y-z-8=0\) có phương trình là</span></div>
+            <div class="options" data-correct="A">
+                <label class="option-item"><input type="radio" name="q29" value="A"> A. \((x-1)^2+(y-2)^2+(z+1)^2=9\)</label>
+                <label class="option-item"><input type="radio" name="q29" value="B"> B. \((x-1)^2+(y-2)^2+(z+1)^2=3\)</label>
+                <label class="option-item"><input type="radio" name="q29" value="C"> C. \((x+1)^2+(y+2)^2+(z-1)^2=3\)</label>
+                <label class="option-item"><input type="radio" name="q29" value="D"> D. \((x+1)^2+(y+2)^2+(z-1)^2=9\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 30</span><span class="q-text">Mặt cầu \((S): x^2+y^2+z^2-2x-4y+2z-2=0\) có tọa độ tâm \(I\), bán kính \(R\) là?</span></div>
+            <div class="options" data-correct="D">
+                <label class="option-item"><input type="radio" name="q30" value="A"> A. \(I(-1;-2;1), R=2\sqrt{2}\)</label>
+                <label class="option-item"><input type="radio" name="q30" value="B"> B. \(I(2;4;-2), R=\sqrt{2}\)</label>
+                <label class="option-item"><input type="radio" name="q30" value="C"> C. \(I(2;4;2), R=8\)</label>
+                <label class="option-item"><input type="radio" name="q30" value="D"> D. \(I(1;2;-1), R=2\sqrt{2}\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 31</span><span class="q-text">Mặt phẳng qua \(A(3;0;-1)\), có VTPT \(\vec{n}=(4;-2;-3)\) là</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q31" value="A"> A. \(4x-2y-3z+15=0\)</label>
+                <label class="option-item"><input type="radio" name="q31" value="B"> B. \(4x-2y-3z-15=0\)</label>
+                <label class="option-item"><input type="radio" name="q31" value="C"> C. \(3x-z-15=0\)</label>
+                <label class="option-item"><input type="radio" name="q31" value="D"> D. \(4x-2y+3z-9=0\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 32</span><span class="q-text">Mặt cầu tâm \(I(2;1;-3)\) tiếp xúc với \((\alpha): x-2y-2z+1=0\) có phương trình là</span></div>
+            <div class="options" data-correct="C">
+                <label class="option-item"><input type="radio" name="q32" value="A"> A. \((x-2)^2+(y-1)^2+(z+3)^2=4\)</label>
+                <label class="option-item"><input type="radio" name="q32" value="B"> B. \((x-2)^2+(y-1)^2+(z+3)^2=10\)</label>
+                <label class="option-item"><input type="radio" name="q32" value="C"> C. \((x-2)^2+(y-1)^2+(z+3)^2=\frac{49}{9}\)</label>
+                <label class="option-item"><input type="radio" name="q32" value="D"> D. \((x-2)^2+(y-1)^2+(z+3)^2=9\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 33</span><span class="q-text">Vận tốc của một vật là \(v(t)=3t^2+5\) (m/s). Quãng đường từ giây thứ 4 đến giây 10?</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q33" value="A"> A. 699 m</label>
+                <label class="option-item"><input type="radio" name="q33" value="B"> B. 966 m</label>
+                <label class="option-item"><input type="radio" name="q33" value="C"> C. 696 m</label>
+                <label class="option-item"><input type="radio" name="q33" value="D"> D. 669 m</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 34</span><span class="q-text">Cho hàm số \(f(x)=3^x+2x\). Khẳng định đúng là</span></div>
+            <div class="options" data-correct="B">
+                <label class="option-item"><input type="radio" name="q34" value="A"> A. \(\int f(x) dx = 3^x - x + C\)</label>
+                <label class="option-item"><input type="radio" name="q34" value="B"> B. \(\int f(x) dx = \frac{3^x}{\ln3}+x^2+C\)</label>
+                <label class="option-item"><input type="radio" name="q34" value="C"> C. \(\int f(x) dx = 3^x\ln3+2+C\)</label>
+                <label class="option-item"><input type="radio" name="q34" value="D"> D. \(\int f(x) dx = \frac{3^x}{\ln3}+2+C\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 35</span><span class="q-text">Cho \(f(x)=\begin{cases}3x^2 & \text{khi } 0 \le x \le 1\\ 4-x & \text{khi } 1 \le x \le 2\end{cases}\). Tính \(\int_0^x f(x)dx\) (hoặc \(\int_0^2 f(x)dx\))</span></div>
+            <div class="options" data-correct="D">
+                <label class="option-item"><input type="radio" name="q35" value="A"> A. \(\frac{5}{2}\)</label>
+                <label class="option-item"><input type="radio" name="q35" value="B"> B. 1</label>
+                <label class="option-item"><input type="radio" name="q35" value="C"> C. \(\frac{3}{2}\)</label>
+                <label class="option-item"><input type="radio" name="q35" value="D"> D. \(\frac{7}{2}\)</label>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 36</span><span class="q-text">VTCP của đường thẳng \(\frac{x+2}{3}=\frac{y+1}{-2}=\frac{z-3}{-1}\) là</span></div>
+            <div class="options" data-correct="C"> <label class="option-item"><input type="radio" name="q36" value="A"> A. \((2;1;3)\)</label>
+                <label class="option-item"><input type="radio" name="q36" value="B"> B. \((3;-2;1)\)</label>
+                <label class="option-item"><input type="radio" name="q36" value="C"> C. \((-2;1;-3)\)</label>
+                <label class="option-item"><input type="radio" name="q36" value="D"> D. \((-3;2;1)\)</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="part">
+        <h2><span>II</span> PHẦN II. Trắc nghiệm đúng sai</h2>
+        
+        <div class="question">
+            <div><span class="q-num">Câu 1</span><span class="q-text">Mặt cầu \((S)\) tâm \(A(2;4;1)\) qua \(B(2;0;1)\). Xét tính đúng sai:</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>Điểm \(C(0;2;3)\) nằm ngoài \((S)\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II1a" value="D"> Đúng</label><label><input type="radio" name="II1a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>\((S)\) tiếp xúc \((P): x+2y-2z+4=0\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II1b" value="D"> Đúng</label><label><input type="radio" name="II1b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Bán kính \(R=4\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II1c" value="D"> Đúng</label><label><input type="radio" name="II1c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>Khoảng cách lớn nhất từ \(M\in (S)\) đến \((Q): 2x-y+2z-5=0\) bằng 5</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II1d" value="D"> Đúng</label><label><input type="radio" name="II1d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <div><span class="q-num">Câu 2</span><span class="q-text">Mặt cầu \((S): x^2+y^2+z^2-2x+4y+2=0\), \((Q): x+y-z+2=0\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>\((S)\) tiếp xúc \((P): x+y-z-2=0\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II2a" value="D"> Đúng</label><label><input type="radio" name="II2a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>Tâm \(I(1;-2;0)\), bán kính \(R=\sqrt{3}\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II2b" value="D"> Đúng</label><label><input type="radio" name="II2b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Điểm \(N\in(S)\) cách \((Q)\) lớn nhất là \(N(2;-1;-1)\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II2c" value="D"> Đúng</label><label><input type="radio" name="II2c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>Điểm \(M(1;1;2)\) nằm trên \((S)\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II2d" value="D"> Đúng</label><label><input type="radio" name="II2d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 3</span><span class="q-text">Cho \(A(1;-2;3)\), \(B(3;-2;1)\). Xét đúng sai:</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>Mặt cầu đường kính \(AB\) tiếp xúc \((P): x-y-z+3=0\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II3a" value="D"> Đúng</label><label><input type="radio" name="II3a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>Bán kính \(R=4\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II3b" value="D"> Đúng</label><label><input type="radio" name="II3b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>PT mặt cầu là: \((x-2)^2+(y+2)^2+(z-2)^2=2\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II3c" value="D"> Đúng</label><label><input type="radio" name="II3c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>\(M(-5;-2;5)\) dùng được dịch vụ trạm thu phát sóng tâm \(I\), bán kính \(R\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II3d" value="D"> Đúng</label><label><input type="radio" name="II3d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 4</span><span class="q-text">Cho hàm số \(f(x)=x^3-2024x+2025\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>\(F(0)=3 \Rightarrow F(2)=956\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II4a" value="D"> Đúng</label><label><input type="radio" name="II4a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>\(\int_{-1}^1 f(x)dx = 2025\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II4b" value="D"> Đúng</label><label><input type="radio" name="II4b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Diện tích giới hạn bởi \(y=x^2+1, x=-1, x=2\) và trục hoành bằng 7</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II4c" value="D"> Đúng</label><label><input type="radio" name="II4c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>Một nguyên hàm \(F(x)=\frac{1}{4}x^4-1012x^2+2025x\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II4d" value="D"> Đúng</label><label><input type="radio" name="II4d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 5</span><span class="q-text">Đường thẳng \(\Delta: \frac{x-2024}{2}=\frac{y}{1}=\frac{z+2025}{-2}\), \((P): 2x+2y-z+1=0\), \(A(1;2;3)\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>\(d(A,(P))=\frac{4}{3}\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II5a" value="D"> Đúng</label><label><input type="radio" name="II5a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>Hình chiếu \(H\) của \(A\) lên \((P)\) là \(H(\frac{1}{9}; \frac{10}{9}; \frac{31}{9})\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II5b" value="D"> Đúng</label><label><input type="radio" name="II5b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Góc giữa \(\Delta\) và \((P)\) là 47,3°</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II5c" value="D"> Đúng</label><label><input type="radio" name="II5c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>\(\vec{n}=(2;2;-1)\) là một VTPT của \((P)\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II5d" value="D"> Đúng</label><label><input type="radio" name="II5d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 6</span><span class="q-text">Cho hàm số \(f(x)=\frac{2x+1}{x-2}\). \(F(x)\) là nguyên hàm trên \(\mathbb{R}\setminus\{2\}\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>Nếu \(F(5)=2\) thì \(F(7)=4+10\ln 2-5\ln 3\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II6a" value="D"> Đúng</label><label><input type="radio" name="II6a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>\(\int_3^4[2f(x)-4]dx=10\ln 2\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II6b" value="D"> Đúng</label><label><input type="radio" name="II6b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Diện tích giới hạn bởi \(f(x)\) và hai trục tọa độ có giá trị nhỏ hơn 1</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II6c" value="D"> Đúng</label><label><input type="radio" name="II6c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>\(F'(x)=\frac{-5}{(x-2)^2}\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II6d" value="D"> Đúng</label><label><input type="radio" name="II6d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 7</span><span class="q-text">Cho mặt phẳng \((\alpha): 6x-3y-2z-6=0\) và \(A(2;1;0)\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>Góc giữa \((\alpha)\) và trục \(Ox\) là \(60^\circ\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II7a" value="D"> Đúng</label><label><input type="radio" name="II7a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>Khoảng cách từ gốc tọa độ đến \((\alpha)\) bằng \(\frac{6}{8}\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II7b" value="D"> Đúng</label><label><input type="radio" name="II7b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Hình chiếu của \(A\) lên \((\alpha)\) là \(B(\frac{80}{49};\frac{58}{49};\frac{6}{49})\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II7c" value="D"> Đúng</label><label><input type="radio" name="II7c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>Giao điểm của \((\alpha)\) với trục hoành là \(M(1;0;0)\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II7d" value="D"> Đúng</label><label><input type="radio" name="II7d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 8</span><span class="q-text">\((S): x^2+y^2+z^2+2x-2y+4z-3=0\), \(A(2;3;4)\), \((P): 2x-2y+z=0\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>Điểm \(M(a;b;c) \in (S)\) cách \((P)\) lớn nhất thì \(a+b+c=3\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II8a" value="D"> Đúng</label><label><input type="radio" name="II8a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>\((S)\) cắt \(Ox\) tại hai điểm \(M,N\) và \(MN=4\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II8b" value="D"> Đúng</label><label><input type="radio" name="II8b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Bán kính mặt cầu là \(R=3\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II8c" value="D"> Đúng</label><label><input type="radio" name="II8c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>Điểm \(A\) nằm ngoài \((S)\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II8d" value="D"> Đúng</label><label><input type="radio" name="II8d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 9</span><span class="q-text">\(\Delta: \begin{cases}x=1+2t\\ y=2+t\\ z=-1-3t\end{cases}\), \((P): 2x+y-3z-1=0\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>Hình chiếu của \(M(1;2;-1)\) lên \((P)\) là \(N(1;2;1)\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II9a" value="D"> Đúng</label><label><input type="radio" name="II9a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>Một VTPT của \((P)\) là \(\vec{n}=(2;-1;3)\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II9b" value="D"> Đúng</label><label><input type="radio" name="II9b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Khoảng cách từ \(A(2;2;-3)\) đến \((P)\) là \(\sqrt{14}\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II9c" value="D"> Đúng</label><label><input type="radio" name="II9c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>Góc giữa \(\Delta\) và \((P)\) bằng 90°</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II9d" value="D"> Đúng</label><label><input type="radio" name="II9d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 10</span><span class="q-text">Cho \(A(1;2;-5)\), \((P): x+2y-2z=0\), \(d: \frac{x}{1}=\frac{y-1}{1}=\frac{z}{1}\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>Hình chiếu \(H(a;b;c)\) của \(A\) lên \((P)\) có \(a+b+c=-4\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II10a" value="D"> Đúng</label><label><input type="radio" name="II10a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>VTPT của \((P)\) là \((1;2;-2)\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II10b" value="D"> Đúng</label><label><input type="radio" name="II10b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Khoảng cách từ \(A\) đến \((P)\) bằng 5</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II10c" value="D"> Đúng</label><label><input type="radio" name="II10c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>Góc giữa \(d\) và \((P)\) xấp xỉ 11°</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II10d" value="D"> Đúng</label><label><input type="radio" name="II10d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 11</span><span class="q-text">Cho \(f(x)=4x^3-6x\), \(F(x)\) là họ nguyên hàm của \(f(x)\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>Cho \(F(0)=1\). Khi đó \(F(3)=50\)</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II11a" value="D"> Đúng</label><label><input type="radio" name="II11a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>\(F(x)=x^4-3x^2+C\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II11b" value="D"> Đúng</label><label><input type="radio" name="II11b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Thể tích quay \(y=f(x)\) quanh \(Ox\), \(x=-1, x=0\) là \(V=\frac{164\pi}{35}\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II11c" value="D"> Đúng</label><label><input type="radio" name="II11c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>\(\int_0^2[2f(x)-3]dx=2\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II11d" value="D"> Đúng</label><label><input type="radio" name="II11d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question">
+            <div><span class="q-num">Câu 12</span><span class="q-text">Cho hàm số \(f(x)=5x^4+4x-2\), \(F(x)\) là nguyên hàm của \(f(x)\)</span></div>
+            <div class="subpart">
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>a)</span> <span>\(\int_0^1 f(x)dx=1\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II12a" value="D"> Đúng</label><label><input type="radio" name="II12a" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>b)</span> <span>Diện tích hình phẳng giới hạn bởi \(y=f(x)\), trục hoành, \(x=0, x=1\) bằng 1</span></div>
+                    <div class="truefalse" data-correct="S"><label><input type="radio" name="II12b" value="D"> Đúng</label><label><input type="radio" name="II12b" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>c)</span> <span>Họ nguyên hàm \(F(x)=x^5+2x^2-2x+C\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II12c" value="D"> Đúng</label><label><input type="radio" name="II12c" value="S"> Sai</label></div>
+                </div>
+                <div class="subpart-item">
+                    <div class="subpart-content"><span>d)</span> <span>\(F(x)\) là một nguyên hàm thỏa \(F(1)=4\) thì \(F(3)=258\)</span></div>
+                    <div class="truefalse" data-correct="D"><label><input type="radio" name="II12d" value="D"> Đúng</label><label><input type="radio" name="II12d" value="S"> Sai</label></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="part">
+        <h2><span>III</span> PHẦN III. Trả lời ngắn</h2>
+        
+        <div class="question">
+            <span class="q-num">Câu 1</span> <span class="q-text">Thể tích vật thể giới hạn bởi mặt phẳng \(x=0, x=3\), thiết diện vuông góc trục \(Ox\) là hình chữ nhật kích thước \(x\) và \(\sqrt{3-x}\). Kết quả bằng bao nhiêu?</span> 
+            <div class="short-input" data-correct="4.16">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 2</span> <span class="q-text">Cho \(A(2;4;1), B(-1;1;3)\) và \((P): x-3y+2z-5=0\). Gọi \((Q): ax+by-11=0\) đi qua \(A, B\) và vuông góc với \((P)\). Tính \(3a+2b\).</span> 
+            <div class="short-input" data-correct="4">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 3</span> <span class="q-text">Parabol \(y=x^2\) và \(y=25\). Đường thẳng đi qua \(O\) và điểm \(M\) trên parabol chia khu vườn thành phần nhỏ có diện tích \(\frac{9}{2}\). Tính độ dài \(OM\) (làm tròn đến hàng phần trăm).</span> 
+            <div class="short-input" data-correct="9.49">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 4</span> <span class="q-text">Số lượng quần thể nấm men \(P(t)=\frac{a}{b+e^{-0.75t}}\). Biết \(P(0)=20\), tốc độ sinh trưởng ban đầu \(P'(0)=10\). Tìm số lượng tế bào khi tốc độ sinh trưởng đạt tối đa.</span> 
+            <div class="short-input" data-correct="30">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 5</span> <span class="q-text">Cắt vật thể bởi hai mặt phẳng vuông góc với \(Ox\) tại \(x=1, x=2\). Thiết diện tại \(x\) có diện tích \(S(x)=2024x\). Tính thể tích phần vật thể đó.</span> 
+            <div class="short-input" data-correct="3036">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 6</span> <span class="q-text">Gọi \(F(x)\) là nguyên hàm của \(f(x)=3\sin x+\frac{4}{\cos^2 x}\) và \(F(0)=2\). Tính \(F(\frac{\pi}{3})\) (làm tròn đến hàng phần chục).</span> 
+            <div class="short-input" data-correct="10.4">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 7</span> <span class="q-text">Biết \(F(x)\) là một nguyên hàm của \(f(x)=\cos(5x)\cos(x)\) và \(F(\frac{\pi}{3})=0\). Tính \(F(\frac{\pi}{6})\).</span> 
+            <div class="short-input" data-correct="0.22">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 8</span> <span class="q-text">Mặt cầu \((S): (x-2)^2+(y-2)^2+(z+1)^2=9\), \(A(1;3;4)\), \(B(4;1;9)\), \(M\in(S)\). \(P=2MA^2-MB^2\), \(m\) và \(n\) lần lượt là GTLN và GTNN của \(P\). Tính \(m-n\).</span> 
+            <div class="short-input" data-correct="60">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 9</span> <span class="q-text">Mặt phẳng \((P)\) đi qua \(A(1;2;-3)\) chứa trục \(Ox\) có dạng \(ax+3y+cz+d=0\). Tính \(2a+3c-d\).</span> 
+            <div class="short-input" data-correct="6">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 10</span> <span class="q-text">Mặt phẳng đi qua \(M(1;3;2)\), \(N(5;2;4)\), \(P(2;-6;-1)\) có phương trình \(Ax+By+Cz+D=0\) (tối giản). Tính \(A+B+C+D\).</span> 
+            <div class="short-input" data-correct="1">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 11</span> <span class="q-text">Thể tích khối tròn xoay tạo bởi hình phẳng giới hạn bởi \(y=3x+x^2\), \(y=0\), \(x=0\), \(x=3\) khi quay quanh \(Ox\) (làm tròn đến hàng đơn vị).</span> 
+            <div class="short-input" data-correct="789">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 12</span> <span class="q-text">Hồ bơi cao 3m, tốc độ tăng mực nước là \(h'(t)=\frac{\sqrt[3]{t+3}}{5}\) (m/giờ). Sau bao lâu kể từ lúc bơm thì đạt độ sâu 2,1m?</span> 
+            <div class="short-input" data-correct="6">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 13</span> <span class="q-text">Phương trình mặt phẳng đi qua \(A(1;-2;0)\), \(B(2;-1;1)\), \(C(1;1;2)\) có dạng \(x+ay+bz+c=0\). Tính \(a+b+c\).</span> 
+            <div class="short-input" data-correct="2">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 14</span> <span class="q-text">Đường thẳng \(d_1: \frac{x-2}{1}=\frac{y-2}{1}=\frac{z}{-1}\), \(d_2: \frac{x-2}{1}=\frac{y+1}{2}=\frac{z}{-3}\). Đường thẳng \(\Delta\) cắt \(d_1, d_2\) tại \(A, B\) sao cho \(AB\) nhỏ nhất. Tính độ dài \(AB\) (làm tròn hàng phần trăm).</span> 
+            <div class="short-input" data-correct="2.45">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 15</span> <span class="q-text">Gọi \(F(x)\) là một nguyên hàm của \(f(x)=\sin x+\cos x\) thỏa mãn \(F(\frac{\pi}{2})=2\). Tính \(F(\frac{\pi}{4})\).</span> 
+            <div class="short-input" data-correct="1">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 16</span> <span class="q-text">Mái nhà hình tròn đặt trên 3 cột trụ cao 7m, 6m, 5m. Ba chân cột tạo thành tam giác đều cạnh 4m trên mặt sàn. Hỏi mái nhà nghiêng với sàn góc bao nhiêu độ?</span> 
+            <div class="short-input" data-correct="26.6">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 17</span> <span class="q-text">Biết \(F(x)\) là nguyên hàm của \(f(x)=\sin x\) và đồ thị \(y=F(x)\) đi qua điểm \(M(0;1)\). Tính \(F(\frac{\pi}{2})\).</span> 
+            <div class="short-input" data-correct="2">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+        
+        <div class="question">
+            <span class="q-num">Câu 18</span> <span class="q-text">Tính tổng các giá trị tham số \(m\) để \(d: y=x+m\) cắt \((P): y=x^2-5x+4\) tại 2 điểm phân biệt và diện tích hình phẳng giới hạn bởi chúng bằng \(\frac{4}{3}\).</span> 
+            <div class="short-input" data-correct="-4">
+                <input type="text" placeholder="Nhập đáp án và nhấn Enter...">
+                <div class="feedback-msg"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Logic cho Phần I và Phần II (Trắc nghiệm Click)
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Lấy khối chứa đáp án (đối với phần I là .options, phần II là .truefalse)
+            const container = this.closest('.options, .truefalse');
+            const correctAns = container.dataset.correct;
+            
+            if (!correctAns) return; // Bỏ qua nếu chưa có đáp án
+
+            // Khóa tất cả input trong nhóm này
+            container.querySelectorAll('input[type="radio"]').forEach(inp => {
+                inp.disabled = true;
+                inp.closest('label').classList.add('locked');
+                inp.style.cursor = 'not-allowed';
+            });
+            
+            // Xử lý báo lỗi và hiển thị đáp án đúng
+            const selectedLabel = this.closest('label');
+            if (this.value === correctAns) {
+                selectedLabel.classList.add('correct-ans');
+            } else {
+                selectedLabel.classList.add('incorrect-ans');
+                // Bôi xanh đáp án chính xác
+                const correctInput = container.querySelector(`input[value="${correctAns}"]`);
+                if (correctInput) {
+                    correctInput.closest('label').classList.add('correct-ans');
+                }
+            }
+        });
+    });
+
+    // Logic cho Phần III (Trả lời ngắn)
+    document.querySelectorAll('.short-input input').forEach(input => {
+        input.addEventListener('change', function() { // Kích hoạt khi ấn Enter hoặc chuyển tab
+            const container = this.closest('.short-input');
+            const correctAns = container.dataset.correct;
+            const feedback = container.querySelector('.feedback-msg');
+            
+            if (!correctAns) return;
+
+            this.disabled = true;
+            this.style.cursor = 'not-allowed';
+            const userVal = this.value.trim().toLowerCase();
+            const correctVal = correctAns.trim().toLowerCase();
+
+            if (userVal === correctVal) {
+                this.classList.add('correct-input');
+                feedback.innerHTML = `✅ Chính xác!`;
+                feedback.style.color = 'var(--correct-text)';
+            } else {
+                this.classList.add('incorrect-input');
+                feedback.innerHTML = `❌ Sai. Đáp án đúng: <b>${correctAns}</b>`;
+                feedback.style.color = 'var(--incorrect-text)';
+            }
+            feedback.style.display = 'block';
+        });
+    });
+</script>
+</body>
+</html>
